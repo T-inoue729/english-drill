@@ -28,7 +28,7 @@ function detail([ja,en,ka,memo],back){screen(ja,`<div class="en" lang="en">${en}
  $('#big').onclick=()=>{const d=document.createElement('button');d.className='big';d.lang='en';d.textContent=en;d.onclick=()=>d.remove();app.appendChild(d)};
  $('#sp').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return fb('この端末は音声認識に対応していません。録音の聞き比べを使ってください。');
   const r=new SR();r.lang=COUNTRY[cc].lang;let got=false;fb('声に出してください…');
-  r.onresult=e=>{got=true;const t=e.results[0][0].transcript,n=score(t,en),s=document.createElement('span');s.textContent=t;fb(`認識結果：${s.innerHTML}<br>認識の一致度 ${n}点　${n>=70?'通じました！':'もう一度まねしてみましょう。'}`)};
+  r.onresult=e=>{got=true;const t=e.results[0][0].transcript,n=score(t,en),s=document.createElement('span');s.textContent=t;window.mark&&mark(en,n>=70);fb(`認識結果：${s.innerHTML}<br>認識の一致度 ${n}点　${n>=70?'通じました！':'もう一度まねしてみましょう。'}`)};
   r.onerror=e=>{got=true;fb(e.error==='not-allowed'?'マイクを許可してください。':e.error==='network'?'音声認識には通信が必要です。録音の聞き比べを使ってください。':'聞き取れませんでした。')};
   r.onend=()=>{if(!got)fb('聞き取れませんでした。')};try{r.start()}catch(e){fb('音声認識を始められませんでした。')}};
  $('#rc').onclick=async()=>{if(rec&&rec.state==='recording')return rec.stop();
@@ -39,6 +39,6 @@ function quiz(q,i,ok){if(i>=q.length){screen('結果',`<p class="box">${q.length
  const a=q[i],opts=sh([a,...sh(all().filter(x=>x!==a)).slice(0,2)]);
  screen(`クイズ ${i+1}/${q.length}`,`<button id="s1">▶ 聞く</button>${opts.map((o,j)=>card(j,o[0])).join('')}<div id="fb" aria-live="polite"></div>`);
  $('#s1').onclick=()=>say(a[1]);let done=false;
- on(j=>{if(done)return;done=true;const hit=opts[j]===a;$('#fb').innerHTML=`<p class="box">${hit?'正解！':'正解は「'+a[0]+'」'}<br>${a[1]}</p><button id="nx">次へ</button>`;$('#nx').onclick=()=>quiz(q,i+1,ok+hit)})}
+ on(j=>{if(done)return;done=true;const hit=opts[j]===a;window.mark&&mark(a[1],hit);$('#fb').innerHTML=`<p class="box">${hit?'正解！':'正解は「'+a[0]+'」'}<br>${a[1]}</p><button id="nx">次へ</button>`;$('#nx').onclick=()=>quiz(q,i+1,ok+hit)})}
 home();
 if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js');
